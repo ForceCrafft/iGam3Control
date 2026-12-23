@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0B0E14"
+    android:fitsSystemWindows="true">
+
+    <WebView
+        android:id="@+id/webView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#0B0E14" />
+
+    <!-- Màn hình chờ khi PC iGam3 đang tắt / ngủ -->
+    <LinearLayout
+        android:id="@+id/offlineOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#0B0E14"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="28dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="iGam3 đang tắt hoặc ngủ"
+            android:textColor="#E8EEF7"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/offlineSub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="Không kết nối được tới http://192.168.11.66:8765"
+            android:textColor="#8C9BB3"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btnWol"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="24dp"
+            android:backgroundTint="#4CC9F0"
+            android:text="⚡ Bật nguồn iGam3 (Wake-on-LAN)"
+            android:textAllCaps="false"
+            android:textColor="#09101A"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnRetry"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:backgroundTint="#1A2232"
+            android:text="🔄 Thử kết nối lại"
+            android:textAllCaps="false"
+            android:textColor="#E8EEF7" />
+
+        <Button
+            android:id="@+id/btnSettingsOffline"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="#131823"
+            android:text="⚙ Cài đặt IP / Địa chỉ MAC"
+            android:textAllCaps="false"
+            android:textColor="#8C9BB3" />
+    </LinearLayout>
+
+    <!-- Nút cài đặt nhỏ góc dưới phải để đổi IP/MAC hoặc gửi WOL bất cứ lúc nào -->
+    <TextView
+        android:id="@+id/fabSettings"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="14dp"
+        android:alpha="0.72"
+        android:background="#1A2232"
+        android:gravity="center"
+        android:text="⚙"
+        android:textColor="#4CC9F0"
+        android:textSize="18sp" />
+</FrameLayout>
