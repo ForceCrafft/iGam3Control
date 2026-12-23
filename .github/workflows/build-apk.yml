@@ -3,7 +3,7 @@ name: Build iGam3 Control APK
 on:
   push:
     branches: [ main, master ]
-  workflow_dispatch:null
+  workflow_dispatch:
 
 jobs:
   build:
