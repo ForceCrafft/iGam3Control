@@ -98,7 +98,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        findViewById<Button>(R.id.btnWol).setOnClickListener { sendWakeOnLan() }
+        findViewById<View>(R.id.btnWol).setOnClickListener { sendWakeOnLan() }
         findViewById<Button>(R.id.btnRetry).setOnClickListener { checkAndLoadPanel() }
         findViewById<Button>(R.id.btnSettingsOffline).setOnClickListener { showSettingsDialog() }
         findViewById<TextView>(R.id.fabSettings).setOnClickListener { showSettingsDialog() }

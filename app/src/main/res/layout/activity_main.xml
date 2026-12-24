@@ -42,16 +42,17 @@
             android:textColor="#8C9BB3"
             android:textSize="13.5sp" />
 
-        <!-- Nút nguồn tròn lớn (WOL) -->
-        <Button
+        <!-- Nút nguồn tròn lớn (WOL) dùng ImageButton + Vector Icon -->
+        <ImageButton
             android:id="@+id/btnWol"
-            android:layout_width="156dp"
-            android:layout_height="156dp"
+            android:layout_width="152dp"
+            android:layout_height="152dp"
             android:layout_marginTop="34dp"
             android:background="@drawable/bg_wol_circle"
-            android:text="⏻"
-            android:textColor="#4CC9F0"
-            android:textSize="54sp" />
+            android:contentDescription="Bật nguồn iGam3"
+            android:padding="36dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_power_wol" />
 
         <TextView
             android:id="@+id/wolStatus"
