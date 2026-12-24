@@ -9,9 +9,10 @@
         android:id="@+id/webView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#0B0E14" />
+        android:background="#0B0E14"
+        android:visibility="invisible" />
 
-    <!-- Màn hình chờ khi PC iGam3 đang tắt / ngủ -->
+    <!-- Màn hình Remote WOL khi iGam3 đang tắt / ngủ (không hiện trang lỗi WebView) -->
     <LinearLayout
         android:id="@+id/offlineOverlay"
         android:layout_width="match_parent"
@@ -20,14 +21,15 @@
         android:gravity="center"
         android:orientation="vertical"
         android:padding="28dp"
-        android:visibility="gone">
+        android:visibility="visible">
 
         <TextView
+            android:id="@+id/offlineTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="iGam3 đang tắt hoặc ngủ"
+            android:text="iGam3 đang tắt"
             android:textColor="#E8EEF7"
-            android:textSize="20sp"
+            android:textSize="22sp"
             android:textStyle="bold" />
 
         <TextView
@@ -36,28 +38,39 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center"
-            android:text="Không kết nối được tới http://192.168.11.66:8765"
+            android:text="Chạm nút nguồn bên dưới để bật máy (Wake-on-LAN)"
             android:textColor="#8C9BB3"
-            android:textSize="13sp" />
+            android:textSize="13.5sp" />
 
+        <!-- Nút nguồn tròn lớn (WOL) -->
         <Button
             android:id="@+id/btnWol"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="24dp"
-            android:backgroundTint="#4CC9F0"
-            android:text="⚡ Bật nguồn iGam3 (Wake-on-LAN)"
-            android:textAllCaps="false"
-            android:textColor="#09101A"
+            android:layout_width="156dp"
+            android:layout_height="156dp"
+            android:layout_marginTop="34dp"
+            android:background="@drawable/bg_wol_circle"
+            android:text="⏻"
+            android:textColor="#4CC9F0"
+            android:textSize="54sp" />
+
+        <TextView
+            android:id="@+id/wolStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:text="Bật nguồn iGam3"
+            android:textColor="#4CC9F0"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/btnRetry"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="34dp"
             android:backgroundTint="#1A2232"
-            android:text="🔄 Thử kết nối lại"
+            android:text="🔄 Kiểm tra kết nối lại"
             android:textAllCaps="false"
             android:textColor="#E8EEF7" />
 
@@ -72,7 +85,7 @@
             android:textColor="#8C9BB3" />
     </LinearLayout>
 
-    <!-- Nút cài đặt nhỏ góc dưới phải để đổi IP/MAC hoặc gửi WOL bất cứ lúc nào -->
+    <!-- Nút cài đặt nhỏ góc dưới phải -->
     <TextView
         android:id="@+id/fabSettings"
         android:layout_width="38dp"

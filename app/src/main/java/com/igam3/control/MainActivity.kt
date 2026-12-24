@@ -4,7 +4,10 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -20,14 +23,22 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import java.net.DatagramPacket
 import java.net.DatagramSocket
+import java.net.HttpURLConnection
 import java.net.InetAddress
+import java.net.URL
 import kotlin.concurrent.thread
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private lateinit var offlineOverlay: LinearLayout
+    private lateinit var offlineTitle: TextView
     private lateinit var offlineSub: TextView
+    private lateinit var wolStatus: TextView
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var hasLoadError = false
+    private var autoRetryCount = 0
 
     private val prefs by lazy { getSharedPreferences("igam3_prefs", Context.MODE_PRIVATE) }
 
@@ -47,7 +58,9 @@ class MainActivity : AppCompatActivity() {
 
         webView = findViewById(R.id.webView)
         offlineOverlay = findViewById(R.id.offlineOverlay)
+        offlineTitle = findViewById(R.id.offlineTitle)
         offlineSub = findViewById(R.id.offlineSub)
+        wolStatus = findViewById(R.id.wolStatus)
 
         webView.setBackgroundColor(Color.parseColor("#0B0E14"))
         webView.settings.apply {
@@ -59,11 +72,17 @@ class MainActivity : AppCompatActivity() {
             loadWithOverviewMode = true
         }
 
+        // BẮT BUỘC: Bật WebChromeClient để hộp thoại confirm() của nút Sleep / Restart / Shutdown hoạt động
+        webView.webChromeClient = WebChromeClient()
+
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
-                if (url != null && url.startsWith("http")) {
+                if (!hasLoadError && url != null && url.startsWith("http")) {
+                    autoRetryCount = 0
+                    mainHandler.removeCallbacksAndMessages(null)
                     offlineOverlay.visibility = View.GONE
+                    webView.visibility = View.VISIBLE
                 }
             }
 
@@ -73,29 +92,107 @@ class MainActivity : AppCompatActivity() {
                 error: WebResourceError?
             ) {
                 if (request?.isForMainFrame == true) {
-                    offlineSub.text = "Không kết nối được tới ${getServerUrl()}"
-                    offlineOverlay.visibility = View.VISIBLE
+                    hasLoadError = true
+                    showOfflineScreen("Chạm nút nguồn bên dưới để bật máy (Wake-on-LAN)")
                 }
             }
         }
 
         findViewById<Button>(R.id.btnWol).setOnClickListener { sendWakeOnLan() }
-        findViewById<Button>(R.id.btnRetry).setOnClickListener { loadPanel() }
+        findViewById<Button>(R.id.btnRetry).setOnClickListener { checkAndLoadPanel() }
         findViewById<Button>(R.id.btnSettingsOffline).setOnClickListener { showSettingsDialog() }
         findViewById<TextView>(R.id.fabSettings).setOnClickListener { showSettingsDialog() }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (webView.canGoBack()) webView.goBack() else finish()
+                if (webView.visibility == View.VISIBLE && webView.canGoBack()) {
+                    webView.goBack()
+                } else {
+                    finish()
+                }
             }
         })
 
-        loadPanel()
+        checkAndLoadPanel()
     }
 
-    private fun loadPanel() {
-        offlineOverlay.visibility = View.GONE
-        webView.loadUrl(getServerUrl())
+    override fun onDestroy() {
+        super.onDestroy()
+        mainHandler.removeCallbacksAndMessages(null)
+    }
+
+    private fun showOfflineScreen(subMsg: String) {
+        webView.visibility = View.INVISIBLE
+        offlineOverlay.visibility = View.VISIBLE
+        offlineTitle.text = "iGam3 đang tắt"
+        offlineSub.text = subMsg
+    }
+
+    /** Kiểm tra nhanh kết nối HTTP trước khi nạp WebView để không bao giờ lộ trang lỗi mặc định. */
+    private fun checkAndLoadPanel() {
+        val urlStr = getServerUrl()
+        wolStatus.text = "Đang kiểm tra kết nối..."
+        thread {
+            var reachable = false
+            try {
+                val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 1500
+                    readTimeout = 1500
+                    requestMethod = "GET"
+                }
+                reachable = (conn.responseCode in 200..399)
+                conn.disconnect()
+            } catch (_: Exception) {
+                reachable = false
+            }
+
+            runOnUiThread {
+                if (reachable) {
+                    hasLoadError = false
+                    wolStatus.text = "Đã kết nối iGam3!"
+                    webView.loadUrl(urlStr)
+                } else {
+                    wolStatus.text = "Bật nguồn iGam3"
+                    showOfflineScreen("Không thấy iGam3 tại $urlStr")
+                }
+            }
+        }
+    }
+
+    private fun scheduleAutoReconnect() {
+        if (autoRetryCount >= 12) {
+            wolStatus.text = "Bật nguồn iGam3"
+            return
+        }
+        autoRetryCount++
+        mainHandler.postDelayed({
+            if (offlineOverlay.visibility == View.VISIBLE) {
+                wolStatus.text = "Đang chờ iGam3 khởi động... ($autoRetryCount/12)"
+                val urlStr = getServerUrl()
+                thread {
+                    var ok = false
+                    try {
+                        val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                            connectTimeout = 1500
+                            readTimeout = 1500
+                        }
+                        ok = (conn.responseCode in 200..399)
+                        conn.disconnect()
+                    } catch (_: Exception) {
+                        ok = false
+                    }
+                    runOnUiThread {
+                        if (ok) {
+                            hasLoadError = false
+                            autoRetryCount = 0
+                            webView.loadUrl(urlStr)
+                        } else {
+                            scheduleAutoReconnect()
+                        }
+                    }
+                }
+            }
+        }, 3000)
     }
 
     private fun sendWakeOnLan() {
@@ -106,6 +203,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         val bcast = getBroadcastIp()
+        wolStatus.text = "Đang gửi tín hiệu bật nguồn..."
         thread {
             try {
                 val hex = mac.replace(":", "").replace("-", "").trim()
@@ -123,10 +221,15 @@ class MainActivity : AppCompatActivity() {
                     socket.send(packet)
                 }
                 runOnUiThread {
-                    Toast.makeText(this, "Đã gửi tín hiệu bật nguồn tới $mac! Chờ 15–20 giây...", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Đã gửi WOL tới $mac! Đang chờ máy lên...", Toast.LENGTH_SHORT).show()
+                    autoRetryCount = 0
+                    mainHandler.removeCallbacksAndMessages(null)
+                    wolStatus.text = "Đã gửi tín hiệu! Đang chờ iGam3..."
+                    scheduleAutoReconnect()
                 }
             } catch (e: Exception) {
                 runOnUiThread {
+                    wolStatus.text = "Bật nguồn iGam3"
                     Toast.makeText(this, "Lỗi WOL: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
@@ -157,13 +260,13 @@ class MainActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle("Cài đặt iGam3 Control")
             .setView(layout)
-            .setPositiveButton("Lưu & Tải lại") { _, _ ->
+            .setPositiveButton("Lưu & Kết nối") { _, _ ->
                 prefs.edit()
                     .putString("server_url", etUrl.text.toString().trim())
                     .putString("mac_address", etMac.text.toString().trim())
                     .putString("broadcast_ip", etBcast.text.toString().trim())
                     .apply()
-                loadPanel()
+                checkAndLoadPanel()
             }
             .setNeutralButton("⚡ Gửi WOL") { _, _ ->
                 prefs.edit()
