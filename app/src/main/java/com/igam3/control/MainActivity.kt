@@ -12,6 +12,8 @@ import android.os.Looper
 import android.text.InputType
 import android.view.View
 import android.webkit.JavascriptInterface
+import android.webkit.JsResult
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -135,9 +137,88 @@ class MainActivity : AppCompatActivity() {
             databaseEnabled = true
             cacheMode = WebSettings.LOAD_DEFAULT
             mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-            userAgentString = "$userAgentString iGam3ControlApp/3.7.4"
+            userAgentString = "$userAgentString iGam3ControlApp/3.7.6"
         }
         webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
+        // Bắt buộc có WebChromeClient để JS confirm() / alert() không bị tự động trả false
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onJsConfirm(
+                view: WebView?,
+                url: String?,
+                message: String?,
+                result: JsResult?
+            ): Boolean {
+                if (isFinishing || isDestroyed) {
+                    result?.cancel()
+                    return true
+                }
+                var handled = false
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Xác nhận")
+                    .setMessage(message ?: "")
+                    .setPositiveButton("Đồng ý") { _, _ ->
+                        if (!handled) {
+                            handled = true
+                            result?.confirm()
+                        }
+                    }
+                    .setNegativeButton("Hủy") { _, _ ->
+                        if (!handled) {
+                            handled = true
+                            result?.cancel()
+                        }
+                    }
+                    .setOnCancelListener {
+                        if (!handled) {
+                            handled = true
+                            result?.cancel()
+                        }
+                    }
+                    .setOnDismissListener {
+                        if (!handled) {
+                            handled = true
+                            result?.cancel()
+                        }
+                    }
+                    .show()
+                return true
+            }
+
+            override fun onJsAlert(
+                view: WebView?,
+                url: String?,
+                message: String?,
+                result: JsResult?
+            ): Boolean {
+                if (isFinishing || isDestroyed) {
+                    result?.confirm()
+                    return true
+                }
+                var handled = false
+                AlertDialog.Builder(this@MainActivity)
+                    .setMessage(message ?: "")
+                    .setPositiveButton("Đóng") { _, _ ->
+                        if (!handled) {
+                            handled = true
+                            result?.confirm()
+                        }
+                    }
+                    .setOnCancelListener {
+                        if (!handled) {
+                            handled = true
+                            result?.confirm()
+                        }
+                    }
+                    .setOnDismissListener {
+                        if (!handled) {
+                            handled = true
+                            result?.confirm()
+                        }
+                    }
+                    .show()
+                return true
+            }
+        }
         webView.webViewClient = object : WebViewClient() {
             override fun onReceivedError(
                 view: WebView?,
