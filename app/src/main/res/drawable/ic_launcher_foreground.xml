@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- G3 Monogram (nằm gọn trong vùng an toàn 66dp của Android Adaptive Icon) -->
+    <path
+        android:fillColor="#FFF4F8FF"
+        android:pathData="M56.55,47.52 A16.00,16.44 0 1,0 57.56,50.92 L45.17,50.92 L47.45,52.19 A2.02,2.02 0 0,1 47.45,55.73 L45.32,56.92 L50.99,56.92 A9.52,10.45 0 1,1 49.32,47.52 Z" />
+    <path
+        android:fillColor="#FF4CC9F0"
+        android:pathData="M40.39,50.99 A0.73,0.73 0 0,1 41.48,50.35 L46.82,53.32 A0.73,0.73 0 0,1 46.82,54.60 L41.48,57.57 A0.73,0.73 0 0,1 40.39,56.93 Z" />
+    <path
+        android:fillColor="#FF4CC9F0"
+        android:pathData="M60.93,37.96 L80.69,37.96 L80.69,43.51 L74.13,50.60 C78.95,51.41 82.07,54.65 82.07,59.18 A11.26,11.26 0 0,1 59.61,60.36 L65.88,60.36 A4.94,4.94 0 1,0 74.44,56.32 C73.12,55.78 71.17,55.46 66.68,55.46 L66.68,51.08 L73.16,43.51 L60.93,43.51 Z" />
+</vector>
