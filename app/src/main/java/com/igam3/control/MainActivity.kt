@@ -137,7 +137,7 @@ class MainActivity : AppCompatActivity() {
             databaseEnabled = true
             cacheMode = WebSettings.LOAD_DEFAULT
             mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-            userAgentString = "$userAgentString iGam3ControlApp/3.7.6"
+            userAgentString = "$userAgentString iGam3ControlApp/3.8.0"
         }
         webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
         // Bắt buộc có WebChromeClient để JS confirm() / alert() không bị tự động trả false
@@ -360,6 +360,7 @@ class MainActivity : AppCompatActivity() {
                 connectTimeout = connectMs
                 readTimeout = readMs
                 requestMethod = "GET"
+                setRequestProperty("X-iGam3-Scan", "1")
             }
             if (conn.responseCode == 200) {
                 val body = conn.inputStream.bufferedReader().use { it.readText() }
@@ -384,6 +385,7 @@ class MainActivity : AppCompatActivity() {
                 connectTimeout = connectMs
                 readTimeout = readMs
                 requestMethod = "GET"
+                setRequestProperty("X-iGam3-Scan", "1")
             }
             if (conn.responseCode == 200) {
                 val body = conn.inputStream.bufferedReader().use { it.readText() }
